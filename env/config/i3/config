@@ -1,0 +1,186 @@
+# i3 configuration mirroring env/config/aerospace/aerospace.toml.
+# Mod1 is the Linux Alt key, matching the AeroSpace bindings.
+set $mod Mod1
+set $terminal ghostty
+set $menu rofi -show drun
+set $compat $HOME/.local/scripts/i3-aerospace-compat
+set $volume $HOME/.local/scripts/i3-volume
+
+font pango:monospace 12
+floating_modifier $mod
+default_orientation auto
+workspace_layout default
+focus_follows_mouse no
+mouse_warping output
+workspace_auto_back_and_forth no
+
+gaps inner 0
+gaps outer 0
+
+set $wsq "q"
+set $wsw "w"
+set $wse "e"
+set $wsy "y"
+set $ws1 "1"
+set $ws2 "2"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $wsB "B"
+set $wsC "C"
+set $wsD "D"
+set $wsS "S"
+set $wsP "P"
+set $wsT "T"
+
+# Layout, focus, and movement.
+bindsym $mod+slash layout toggle split
+bindsym $mod+comma exec --no-startup-id $compat accordion
+
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+
+# Workspace switching.
+bindsym $mod+q workspace $wsq
+bindsym $mod+w workspace $wsw
+bindsym $mod+e workspace $wse
+bindsym $mod+y workspace $wsy
+bindsym $mod+1 workspace $ws1
+bindsym $mod+2 workspace $ws2
+bindsym $mod+4 workspace $ws4
+bindsym $mod+5 workspace $ws5
+bindsym $mod+6 workspace $ws6
+bindsym $mod+7 workspace $ws7
+bindsym $mod+8 workspace $ws8
+bindsym $mod+9 workspace $ws9
+bindsym $mod+b workspace $wsB
+bindsym $mod+c workspace $wsC
+bindsym $mod+d workspace $wsD
+bindsym $mod+s workspace $wsS
+bindsym $mod+p workspace $wsP
+bindsym $mod+t workspace $wsT
+
+# Move the focused container to a workspace.
+bindsym $mod+Shift+q move container to workspace $wsq
+bindsym $mod+Shift+w move container to workspace $wsw
+bindsym $mod+Shift+e move container to workspace $wse
+bindsym $mod+Shift+y move container to workspace $wsy
+bindsym $mod+Shift+1 move container to workspace $ws1
+bindsym $mod+Shift+2 move container to workspace $ws2
+bindsym $mod+Shift+4 move container to workspace $ws4
+bindsym $mod+Shift+5 move container to workspace $ws5
+bindsym $mod+Shift+6 move container to workspace $ws6
+bindsym $mod+Shift+7 move container to workspace $ws7
+bindsym $mod+Shift+8 move container to workspace $ws8
+bindsym $mod+Shift+9 move container to workspace $ws9
+bindsym $mod+Shift+b move container to workspace $wsB
+bindsym $mod+Shift+c move container to workspace $wsC
+bindsym $mod+Shift+d move container to workspace $wsD
+bindsym $mod+Shift+s move container to workspace $wsS
+bindsym $mod+Shift+p move container to workspace $wsP
+bindsym $mod+Shift+t move container to workspace $wsT
+
+bindsym $mod+Shift+f fullscreen toggle
+bindsym $mod+Tab workspace back_and_forth
+bindsym $mod+Shift+Tab move workspace to output next
+
+# These were commented out in AeroSpace, but make a standalone i3 session usable.
+bindsym $mod+Return exec --no-startup-id $terminal
+bindsym $mod+space exec --no-startup-id $menu
+bindsym $mod+Shift+Escape exec --no-startup-id xscreensaver-command --lock
+
+# Hardware volume keys. PipeWire replaces the Plasma global shortcuts, and
+# the helper displays the new level through Dunst.
+bindsym XF86AudioRaiseVolume exec --no-startup-id $volume up
+bindsym XF86AudioLowerVolume exec --no-startup-id $volume down
+bindsym XF86AudioMute exec --no-startup-id $volume mute
+bindsym XF86AudioMicMute exec --no-startup-id $volume mic-mute
+
+bindsym $mod+Shift+r mode "resize"
+mode "resize" {
+    bindsym h resize shrink width 50 px or 5 ppt
+    bindsym j resize grow height 50 px or 5 ppt
+    bindsym k resize shrink height 50 px or 5 ppt
+    bindsym l resize grow width 50 px or 5 ppt
+    bindsym b exec --no-startup-id $compat balance
+    bindsym minus exec --no-startup-id $compat smart-resize -50
+    bindsym equal exec --no-startup-id $compat smart-resize 50
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+
+bindsym $mod+Shift+semicolon mode "service"
+mode "service" {
+    bindsym Escape reload, mode "default"
+    bindsym r exec --no-startup-id $compat flatten, mode "default"
+    bindsym f floating toggle, mode "default"
+    bindsym BackSpace exec --no-startup-id $compat close-others, mode "default"
+
+    bindsym $mod+Shift+h move left, mode "default"
+    bindsym $mod+Shift+j move down, mode "default"
+    bindsym $mod+Shift+k move up, mode "default"
+    bindsym $mod+Shift+l move right, mode "default"
+
+    # Standalone-session controls that macOS normally supplies.
+    bindsym x kill, mode "default"
+    bindsym c restart, mode "default"
+    bindsym q exec "i3-msg exit"
+}
+
+# Match Linux/X11 WM_CLASS values. These are case-insensitive so they also
+# cover common distro/package variants.
+for_window [class="(?i)^(com\\.mitchellh\\.ghostty|ghostty)$"] move --no-auto-back-and-forth to workspace $wsT
+for_window [class="(?i)^(google-chrome|chromium|firefox|zen|zen-browser)$"] move --no-auto-back-and-forth to workspace $wsB
+for_window [class="(?i)^(code|code-oss|vscodium)$"] move --no-auto-back-and-forth to workspace $wsD
+
+# Login workspace snapshot. Keep ordinary Ghostty windows on T.
+for_window [class="^com[.]mitchellh[.]ghostty[.]Dev$"] move --no-auto-back-and-forth to workspace $wsD
+for_window [class="(?i)^synergy$"] move --no-auto-back-and-forth to workspace $wsw
+for_window [class="(?i)^spotify$"] move --no-auto-back-and-forth to workspace $wse
+
+# Session services. Plasma itself remains available as a separate login session.
+exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+exec --no-startup-id /usr/lib/polkit-kde-authentication-agent-1
+exec --no-startup-id dunst
+exec --no-startup-id nm-applet
+exec_always --no-startup-id xrandr --output HDMI-0 --mode 3840x2160 --rate 119.88
+exec --no-startup-id picom --backend xrender
+exec --no-startup-id $compat watch-focus
+
+# Launch once at i3 login. Zen manages its own window and tab restore.
+exec --no-startup-id synergy
+exec --no-startup-id spotify-launcher
+exec --no-startup-id ghostty --class=com.mitchellh.ghostty.Dev -e tmux new-session -A -s 0
+exec --no-startup-id zen-browser
+
+bar {
+    position top
+    status_command i3status --config $HOME/.config/i3status/config
+    tray_output primary
+    font pango:monospace 12
+    colors {
+        background #191724
+        statusline #e0def4
+        separator  #6e6a86
+        focused_workspace  #c4a7e7 #c4a7e7 #191724
+        active_workspace   #26233a #26233a #e0def4
+        inactive_workspace #191724 #191724 #908caa
+        urgent_workspace   #eb6f92 #eb6f92 #191724
+    }
+}
+
+client.focused          #c4a7e7 #c4a7e7 #191724 #e0def4 #c4a7e7
+client.focused_inactive #26233a #26233a #e0def4 #6e6a86 #26233a
+client.unfocused        #191724 #191724 #908caa #6e6a86 #191724
+client.urgent           #eb6f92 #eb6f92 #191724 #eb6f92 #eb6f92
+client.background       #191724
